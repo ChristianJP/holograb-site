@@ -1,0 +1,180 @@
+{
+ "name": "holograb library",
+ "about": "Real 3D scans (Gaussian splats) by holograb. Guide and preview: https://holograb.com/library/",
+ "updated": "2026-12-07T02:58:33.696Z",
+ "format": {
+  "file": ".splat — the antimatter15 layout: 32 bytes per splat, no header (position xyz float32, scale xyz float32, colour rgba uint8, rotation wxyz uint8)",
+  "up": "+Y",
+  "placement": "each scan stands on y = 0, centred on x = 0, z = 0",
+  "size": "about 1 unit from the centre to the edge of its footprint",
+  "angles": "the heights it was photographed from, in degrees above the ground; looking from lower shows guesses"
+ },
+ "scans": [
+  {
+   "id": "pepes-2-0",
+   "name": "pepes 2.0",
+   "quality": "high",
+   "splats": 30018,
+   "bytes": 960576,
+   "version": 13,
+   "updated": "2026-12-07T02:18:30.267Z",
+   "angles": {
+    "lowest": 34,
+    "highest": 88
+   },
+   "file": "scans/pepes-2-0/model.splat",
+   "thumb": "scans/pepes-2-0/thumb.png",
+   "url": "https://holograb.com/library/scans/pepes-2-0/model.splat",
+   "thumbUrl": "https://holograb.com/library/scans/pepes-2-0/thumb.png"
+  },
+  {
+   "id": "potatoes",
+   "name": "potatoes",
+   "quality": "high",
+   "splats": 55697,
+   "bytes": 1782304,
+   "version": 10,
+   "updated": "2026-12-07T01:03:12.002Z",
+   "angles": {
+    "lowest": 34,
+    "highest": 77
+   },
+   "file": "scans/potatoes/model.splat",
+   "thumb": "scans/potatoes/thumb.png",
+   "url": "https://holograb.com/library/scans/potatoes/model.splat",
+   "thumbUrl": "https://holograb.com/library/scans/potatoes/thumb.png"
+  },
+  {
+   "id": "tissue-box",
+   "name": "TISSUE BOX",
+   "quality": "high",
+   "splats": 85370,
+   "bytes": 2731840,
+   "version": 28,
+   "updated": "2026-12-07T00:52:41.211Z",
+   "angles": {
+    "lowest": 35,
+    "highest": 75
+   },
+   "file": "scans/tissue-box/model.splat",
+   "thumb": "scans/tissue-box/thumb.png",
+   "url": "https://holograb.com/library/scans/tissue-box/model.splat",
+   "thumbUrl": "https://holograb.com/library/scans/tissue-box/thumb.png"
+  },
+  {
+   "id": "grape-scan",
+   "name": "GRAPE SCAN",
+   "quality": "preview",
+   "splats": 1698,
+   "bytes": 54336,
+   "version": 1,
+   "updated": "2026-12-06T18:37:59.829Z",
+   "angles": {
+    "lowest": 60,
+    "highest": 81
+   },
+   "file": "scans/grape-scan/model.splat",
+   "thumb": "scans/grape-scan/thumb.png",
+   "url": "https://holograb.com/library/scans/grape-scan/model.splat",
+   "thumbUrl": "https://holograb.com/library/scans/grape-scan/thumb.png"
+  },
+  {
+   "id": "tissue-v2",
+   "name": "tissue v2",
+   "quality": "high",
+   "splats": 36291,
+   "bytes": 1161312,
+   "version": 2,
+   "updated": "2026-12-06T18:01:58.382Z",
+   "angles": {
+    "lowest": 29,
+    "highest": 76
+   },
+   "file": "scans/tissue-v2/model.splat",
+   "thumb": "scans/tissue-v2/thumb.png",
+   "url": "https://holograb.com/library/scans/tissue-v2/model.splat",
+   "thumbUrl": "https://holograb.com/library/scans/tissue-v2/thumb.png"
+  },
+  {
+   "id": "iced",
+   "name": "Iced",
+   "quality": "pro",
+   "splats": 31350,
+   "bytes": 1003200,
+   "version": 3,
+   "updated": "2026-12-06T16:32:57.244Z",
+   "angles": {
+    "lowest": 32,
+    "highest": 84
+   },
+   "file": "scans/iced/model.splat",
+   "thumb": "scans/iced/thumb.png",
+   "url": "https://holograb.com/library/scans/iced/model.splat",
+   "thumbUrl": "https://holograb.com/library/scans/iced/thumb.png"
+  },
+  {
+   "id": "carrots-n-pizza",
+   "name": "Carrots N Pizza",
+   "quality": "high",
+   "splats": 35633,
+   "bytes": 1140256,
+   "version": 3,
+   "updated": "2026-11-27T17:12:10.791Z",
+   "angles": {
+    "lowest": 57,
+    "highest": 84
+   },
+   "file": "scans/carrots-n-pizza/model.splat",
+   "thumb": "scans/carrots-n-pizza/thumb.png",
+   "url": "https://holograb.com/library/scans/carrots-n-pizza/model.splat",
+   "thumbUrl": "https://holograb.com/library/scans/carrots-n-pizza/thumb.png"
+  },
+  {
+   "id": "banan",
+   "name": "Banan",
+   "quality": "high",
+   "splats": 10053,
+   "bytes": 321696,
+   "version": 2,
+   "updated": "2026-11-20T18:42:18.723Z",
+   "angles": {
+    "lowest": 44,
+    "highest": 83
+   },
+   "file": "scans/banan/model.splat",
+   "thumb": "scans/banan/thumb.png",
+   "url": "https://holograb.com/library/scans/banan/model.splat",
+   "thumbUrl": "https://holograb.com/library/scans/banan/thumb.png"
+  },
+  {
+   "id": "coffee-2",
+   "name": "coffee 2",
+   "quality": "high",
+   "splats": 23824,
+   "bytes": 762368,
+   "version": 8,
+   "updated": "2026-11-20T18:24:44.657Z",
+   "file": "scans/coffee-2/model.splat",
+   "thumb": "scans/coffee-2/thumb.png",
+   "url": "https://holograb.com/library/scans/coffee-2/model.splat",
+   "thumbUrl": "https://holograb.com/library/scans/coffee-2/thumb.png"
+  },
+  {
+   "id": "flask",
+   "name": "Flask",
+   "quality": "high",
+   "splats": 6264,
+   "bytes": 200448,
+   "version": 7,
+   "updated": "2026-11-20T16:41:21.583Z",
+   "angles": {
+    "lowest": 33,
+    "highest": 69
+   },
+   "file": "scans/flask/model.splat",
+   "thumb": "scans/flask/thumb.png",
+   "url": "https://holograb.com/library/scans/flask/model.splat",
+   "thumbUrl": "https://holograb.com/library/scans/flask/thumb.png"
+  }
+ ]
+}

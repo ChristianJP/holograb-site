@@ -1,0 +1,31 @@
+name: Add a demo site
+description: Share a site you've built with holograb scans, so it shows on holograb.com/library.
+title: "Demo site: "
+labels: ["demo-site"]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: Site address
+      description: The full link, starting with https://
+      placeholder: https://
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Name
+      description: What to call it on the library page.
+    validations:
+      required: true
+  - type: input
+    id: scans
+    attributes:
+      label: Scans used
+      description: The scan ids, separated by commas (optional).
+      placeholder: coffee-2, potatoes
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes for holograb
+      description: Anything else (optional). Not shown on the page.
