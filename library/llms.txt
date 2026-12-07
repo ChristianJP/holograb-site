@@ -1,0 +1,330 @@
+# holograb library
+
+> Real 3D scans (Gaussian splats) by holograb, ready to put into any website or 3D scene. Everything here is public and may be loaded from any site (CORS is open). Page for people: https://holograb.com/library/
+
+Updated 2026-12-07 · 10 scans. Scan ids never change: a re-scan replaces the files behind the same id, so every site linking to it shows the new version within about 10 minutes. Never guess an id; use one from the list below or from library.json.
+
+## Scans
+
+Live list (JSON): https://holograb.com/library/library.json
+
+- `pepes-2-0`: pepes 2.0 (grilled chicken with yellow rice and shredded lettuce, no plate) · quality pro · 0.48 units tall · 327,549 splats · photographed from 34°–88° above the ground
+- `iced`: Iced (iced coffee in a clear takeaway cup with a green straw) · quality pro · 4.47 units tall · 62,660 splats · photographed from 32°–84° above the ground
+- `potatoes`: potatoes (baby potatoes in a wooden bowl) · quality pro · 0.58 units tall · 284,681 splats · photographed from 34°–77° above the ground
+- `tissue-box`: TISSUE BOX (white embossed tissue box) · quality high · 2.55 units tall · 85,370 splats · photographed from 35°–75° above the ground
+- `grape-scan`: GRAPE SCAN (a few red grapes on a black plate, a quick scan) · quality preview · 0.44 units tall · 1,698 splats · photographed from 60°–81° above the ground
+- `tissue-v2`: tissue v2 (the same white embossed tissue box, a second scan) · quality high · 2.5 units tall · 36,291 splats · photographed from 29°–76° above the ground
+- `carrots-n-pizza`: Carrots N Pizza (a pizza slice with carrots and yellow rice on a white plate) · quality high · 0.38 units tall · 35,633 splats · photographed from 57°–84° above the ground
+- `banan`: Banan (a ripe banana) · quality high · 0.52 units tall · 10,053 splats · photographed from 44°–83° above the ground
+- `coffee-2`: coffee 2 (white mug with a bicycle print) · quality high · 1.42 units tall · 23,824 splats
+- `flask`: Flask (dark navy insulated bottle with a metal lid) · quality high · 7.2 units tall · 6,264 splats · photographed from 33°–69° above the ground
+
+Each library.json entry has:
+- id, name, quality (quick | preview | high | pro), splats, bytes, version (goes up with each re-scan), updated, file (path relative to library.json) and url (full address);
+- when known: description (what it shows); angles: { lowest, highest }, the camera heights the photos were taken from, in degrees above the ground (lowest is the 10th percentile, highest the top one); bounds: { min: [x, y, z], max: [x, y, z] }, where the visible splats are, in scene units; height (bounds.max[1] - bounds.min[1]); thumb and thumbUrl (the still picture).
+
+Names are holograb's own working titles. The scans aren't to scale with each other: each one is scaled so its footprint reaches about 1 unit from its centre (a flask comes out 7 units tall, a mug 1.4), so size them yourself in a scene that shows several.
+
+## In a normal website (HTML, React, Next.js, Vue, Svelte, Webflow, WordPress)
+
+1. Load the script once, on the client. The CSS line keeps each scan's space while the script loads, so the page doesn't jump (it only applies before the script runs, so the `hidden` attribute keeps working). A `data-holograb` slot keeps the size you give it. A `<holograb-gallery>` is empty until the scan list arrives, so give it a min-height if the jump matters:
+
+```html
+<script src="https://holograb.com/library/holograb.js" defer></script>
+<style>holograb-splat:not(:defined):not([hidden]) { display: block; width: 100%; aspect-ratio: 1 / 1; }</style>
+```
+
+2. Place a scan:
+
+```html
+<holograb-splat scan="coffee-2"></holograb-splat>
+<holograb-splat scan="coffee-2" style="height:420px" rotate="off" background="#f4f1ea"></holograb-splat>
+```
+
+- Size: by default it is width 100% and square (aspect-ratio 1/1). Size it with CSS like any block element. Setting a height gives a full-width banner of that height.
+- `scan` (required): an id from the list above.
+- `rotate`: unset, it turns slowly while nobody is touching it, and stays still for visitors whose system asks for reduced motion. Set `on` or `off` to choose.
+- `controls` (case doesn't matter):
+  - `turn` (default): people drag to turn it, the page keeps scrolling over it, and there's no zoom. On touch screens a sideways swipe turns it and a vertical one scrolls. Scrolling past doesn't pause the slow turn.
+  - `full`: adds wheel and pinch zoom, which captures scrolling over the scan, so keep it for small scans.
+  - `off` (also `none`, `false`, `no`, `0`): no interaction.
+  - Any other value counts as `turn`.
+- `background`: any CSS colour (default transparent). It shows behind the still picture too. With transparent, the scan sits on your page's own background.
+- Changing `scan` or `controls` restarts the scan with the new settings; `rotate` and `background` change in place.
+- Only scans within about 600px above or below the screen run in live 3D, and at most 8 at once: the 8 nearest the middle of the screen, because browsers allow only a limited number of WebGL views per page. The others show a still picture (thumb.png), and get a live view as soon as one is free. The still picture also shows before the 3D has loaded and if WebGL2 is unavailable. When a scan goes far off screen, its 3D view is freed; when it comes back, a new one starts from the default view. Moving a scan within the page (a list reorder, a carousel) keeps its view.
+- Events (they bubble and are composed):
+  - `holograb:load` fires each time the live 3D view starts. event.detail has { scan (the library.json entry), viewer }. So set any view in your handler, not once.
+  - `holograb:error` fires if the scan can't show. event.detail.error and element.error hold the error.
+  - `element.showsPicture` says whether the still picture is showing. It's false when the element is empty: an unknown id (element.error.name is "MissingScanError") or a failed library.json. Only hide or replace the element when it's empty; if the 3D can't start (no WebGL2, a failed .splat download, a blocked worker) the still picture stays. One-off network failures are retried.
+  - Events aren't repeated, so check element.state after adding listeners.
+- `element.state`: `"idle"` (still picture), `"loading"`, `"ready"` or `"error"`. These properties exist once holograb.js has run; await `customElements.whenDefined("holograb-splat")` if your code may run first.
+- `element.viewer`: null until the element's 3D view exists (it appears during loading) and again after it's freed. It has:
+  - setView({ yaw, pitch, distance }), in radians and scene units. yaw 0 puts the camera on the +Z side, looking at the scan's middle, and a larger yaw orbits towards +X; pitch is the camera's height above the horizontal. Pitch is clamped to the photographed heights: from max(5°, angles.lowest − 12°) to min(85°, angles.highest + 4°), or 5°–80° for a scan without angles;
+  - getView(), which returns { yaw, pitch, distance, target };
+  - setAutoRotate(bool);
+  - snapshot({ width, height, type, quality, background }), which returns a Promise of an image Blob. A PNG is transparent unless you pass background as #rrggbb; a JPEG defaults to #0b0b0b, so pass your page colour.
+  - Use the `background` attribute rather than viewer.setBackground (which only takes #rrggbb).
+- Screen readers hear each scan as an image named "<name>, 3D scan". An `aria-label` on `<holograb-splat>` replaces that name.
+- `holograb-splat::part(stage)` styles the 3D layer.
+- `<holograb-splat>` never adds attributes to itself, so it's safe with server rendering and hydration.
+
+3. A gallery of every scan (new scans appear by themselves):
+
+```html
+<holograb-gallery></holograb-gallery>
+<holograb-gallery scans="coffee-2,potatoes" limit="6" names="off" rotate="off"></holograb-gallery>
+```
+
+- `scans` picks and orders scans (comma-separated ids), `limit` caps how many, and `names="off"` hides the captions. `rotate`, `controls` and `background` pass to every tile.
+- CSS: `--holograb-tile` sets the minimum tile width (default 220px) and `--holograb-gap` the gap (default 28px). Parts: `::part(grid)`, `::part(tile)`, `::part(name)`.
+- Tile events reach your listeners with event.target set to the gallery, and event.detail.viewer is the tile's viewer.
+
+4. Site builders (Webflow, WordPress, Squarespace, plain HTML): any element with `data-holograb="coffee-2"` becomes a slot.
+- The script puts a `<holograb-splat>` inside it; that inner element has the viewer, state and events.
+- If the slot has a height, the scan fills it exactly, and a position:static slot gets position:relative. If it has no height, the scan becomes a full-width square.
+- A slot that is hidden when the page loads (a closed tab, `<details>` or modal) is set up when it first shows.
+- Options go in `data-holograb-rotate`, `data-holograb-controls` and `data-holograb-background` and are read once, when the slot is set up. Changing `data-holograb` later swaps the scan.
+- In React, Vue and Svelte use `<holograb-splat>` instead, because the framework owns its elements' children.
+
+`window.holograb` gives you { version, base, library() (a Promise of library.json), mount(root) }. You only need mount() for slots inside a shadow root: call `holograb.mount(shadowRoot)` once, and slots added to it later are found too.
+
+### Sites with a Content-Security-Policy
+
+If your site sends a Content-Security-Policy, add these sources to it. Without them, scans stay blank, stay still pictures, or never finish loading.
+- Where the directive already exists, add the source to it; don't replace what's there. Where it doesn't exist yet, the browser is using default-src for it, so create it with default-src's sources plus the new one. For example, with `default-src 'self'`, write `connect-src 'self' https://holograb.com`.
+- `connect-src https://holograb.com` for library.json and the .splat files.
+- `img-src https://holograb.com` for the still pictures.
+- `worker-src blob:`, because the viewer sorts splats in a blob: worker. Created from scratch, that's e.g. `worker-src 'self' blob:`.
+- `script-src https://holograb.com` for holograb.js and the holo-viewer.js it imports. With a nonce + 'strict-dynamic' policy (Next.js's recipe), host lists are ignored, so put your nonce on the script tag instead: `<script nonce="…" src="https://holograb.com/library/holograb.js" defer>`, or in Next.js `<Script nonce={nonce} … />`.
+- holograb's own styles need nothing (they're constructed style sheets). But a style-src without 'unsafe-inline' also blocks your inline sizing (`style="height:420px"`, React's `style={{ … }}`, a `<style>` without your nonce), so size the tags with classes in your stylesheet.
+- Pages that enforce Trusted Types (`require-trusted-types-for 'script'`) aren't supported: the scans stay still pictures.
+- The three.js + Spark route needs more: Spark's and three's CDN hosts in script-src and connect-src, `'wasm-unsafe-eval'` in script-src (Spark compiles WebAssembly), blob: in worker-src, and your nonce on the inline import map and module script.
+
+### React and Next.js
+
+- Next.js (App Router): load the script in `app/layout.tsx`:
+
+```tsx
+import Script from "next/script";
+// inside <body>:
+<Script src="https://holograb.com/library/holograb.js" strategy="afterInteractive" />
+```
+
+- With afterInteractive, holograb.js runs after hydration. So on a full page load `window.holograb` doesn't exist yet in your components' first render or effect, although it does after client-side navigation. The tags don't need it. For the scan list, wait for the script: `await customElements.whenDefined("holograb-splat"); const lib = await window.holograb!.library();`, or fetch https://holograb.com/library/library.json yourself. In a Server Component, use `fetch(url, { next: { revalidate: 600 } })`, because a plain fetch there is frozen at build time and new scans wouldn't appear.
+- React without Next.js (Vite and similar): put the script tag from step 1 in index.html's `<head>`. React never runs a `<script>` written inside JSX.
+- Use the tags directly in JSX: `<holograb-splat scan="coffee-2" style={{ height: 420 }} />`.
+- TypeScript: add a declarations file such as `holograb.d.ts` in a folder your tsconfig includes (Next.js: the project root; Vite: `src/`). This form works with @types/react 18.3 and 19 whatever `"jsx"` is set to: Next.js 15 forces "preserve", while Next.js 16 and Vite use "react-jsx". Only @types/react older than 18.3 needs the IntrinsicElements under `declare global { namespace JSX { … } }`; @types/react 19 ignores that form.
+
+```ts
+import type { CSSProperties, DetailedHTMLProps, HTMLAttributes } from "react";
+type Base = DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement>;
+type Common = { rotate?: "on" | "off"; controls?: "turn" | "full" | "off"; background?: string };
+declare global {
+  interface HolograbScan {
+    id: string; name: string; description?: string; quality: "quick" | "preview" | "high" | "pro";
+    splats: number; bytes: number; version: number; updated: string;
+    angles?: { lowest: number; highest: number };
+    bounds?: { min: [number, number, number]; max: [number, number, number] }; height?: number;
+    file: string; thumb?: string; url: string; thumbUrl?: string;
+  }
+  interface HolograbViewer {
+    setView(view: { yaw?: number; pitch?: number; distance?: number }): void;
+    getView(): { yaw: number; pitch: number; distance: number; target: number[] };
+    setAutoRotate(on: boolean): void;
+    snapshot(options?: { width?: number; height?: number; type?: string; quality?: number; background?: string }): Promise<Blob>;
+  }
+  interface HolograbSplatElement extends HTMLElement {
+    readonly state: "idle" | "loading" | "ready" | "error";
+    readonly viewer: HolograbViewer | null;   // null until the 3D view exists, and again after it's freed
+    readonly error: Error | null;             // the last error; name "MissingScanError" for an unknown id
+    readonly showsPicture: boolean;           // false while the element is empty
+  }
+  interface HTMLElementTagNameMap { "holograb-splat": HolograbSplatElement; "holograb-gallery": HTMLElement }
+  interface GlobalEventHandlersEventMap {
+    "holograb:load": CustomEvent<{ scan: HolograbScan; viewer: HolograbViewer }>;
+    "holograb:error": CustomEvent<{ error: unknown }>;
+  }
+  interface Window {
+    holograb?: {
+      version: string; base: string;
+      library(): Promise<{ updated: string; scans: HolograbScan[] }>;
+      mount(root: Element | Document | ShadowRoot): void;
+    };
+  }
+}
+declare module "react" {
+  namespace JSX {
+    interface IntrinsicElements {
+      "holograb-splat": Base & Common & { scan: string };
+      "holograb-gallery": Base & Common & {
+        scans?: string; limit?: number | string; names?: "on" | "off";
+        style?: CSSProperties & { "--holograb-tile"?: string; "--holograb-gap"?: string };
+      };
+    }
+  }
+}
+```
+
+- Events: attach them in a client component (`"use client"` at the top of the file in the App Router) using a ref. Then check `element.state`, because events that already fired aren't sent again. For example, once library.json has loaded, an unknown id fails as soon as the element is added. Write the handlers so they don't need the event argument:
+
+```tsx
+"use client";
+import { useEffect, useRef } from "react";
+
+export function Scan({ id }: { id: string }) {
+  const ref = useRef<HolograbSplatElement>(null);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    const onLoad = () => { /* el.viewer is live: el.viewer?.setView({ yaw: 0.6 }) */ };
+    const onError = () => { /* el.error says why; the still picture stays unless the id is unknown */ };
+    el.addEventListener("holograb:load", onLoad);
+    el.addEventListener("holograb:error", onError);
+    if (el.state === "ready") onLoad(); else if (el.state === "error") onError();   // finished before this effect ran
+    return () => { el.removeEventListener("holograb:load", onLoad); el.removeEventListener("holograb:error", onError); };
+  }, [id]);
+  return <holograb-splat ref={ref} scan={id} style={{ height: 420 }} />;
+}
+```
+
+### Vue and Nuxt
+
+Tell Vue's template compiler that the holograb tags are custom elements. Do it in the build config: `app.config.compilerOptions` only works when Vue compiles templates in the browser.
+
+```js
+// vite.config.ts (Vue + Vite)
+import { defineConfig } from "vite";
+import vue from "@vitejs/plugin-vue";
+export default defineConfig({
+  plugins: [vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith("holograb-") } } })],
+});
+
+// nuxt.config.ts (Nuxt)
+export default defineNuxtConfig({
+  vue: { compilerOptions: { isCustomElement: (tag) => tag.startsWith("holograb-") } },
+  app: { head: { script: [{ src: "https://holograb.com/library/holograb.js", defer: true }] } },
+});
+```
+
+Then use the tags in templates as in HTML, and listen with `@holograb:load="onLoad"`. In a plain Vite app, put the script tag in index.html.
+
+## In a 3D scene (three.js and others)
+
+- File format: `.splat`, the antimatter15 layout: 32 bytes per splat, little-endian, no header. Fields: position xyz float32; scale xyz float32 as linear sigma; colour rgba uint8; rotation quaternion wxyz uint8.
+- Space: right-handed, +Y up (the three.js convention). Each scan is centred on x = 0, z = 0 and stands on y = 0. For an exact fit, move it by -bounds.min[1]. The footprint reaches up to about 1 unit from the centre. Heights vary a lot (see bounds and height), so frame each scan from its bounds. No flip or rotation is needed in three.js.
+- Addresses: `https://holograb.com/library/scans/<id>/model.splat` and `.../thumb.png`.
+- Keep the camera between the scan's `angles` for the sharpest view. Lower than `lowest` shows parts few photos saw.
+- three.js with Spark (tested with Spark 2.1.0 and three 0.180.0). Spark 2.x needs a SparkRenderer in the scene, and its import map needs "three/addons/". This page frames any scan from its bounds and angles:
+
+```html
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+  "@sparkjsdev/spark": "https://sparkjs.dev/releases/spark/2.1.0/spark.module.js"
+} }
+</script>
+<style>body { margin: 0; overflow: hidden; }</style>
+<script type="module">
+  import * as THREE from "three";
+  import { SparkRenderer, SplatMesh } from "@sparkjsdev/spark";
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.01, 100);
+  const renderer = new THREE.WebGLRenderer();
+  renderer.setSize(innerWidth, innerHeight);
+  document.body.appendChild(renderer.domElement);
+  scene.add(new SparkRenderer({ renderer }));
+
+  const lib = await (await fetch("https://holograb.com/library/library.json", { cache: "no-cache" })).json();
+  const scan = lib.scans.find((s) => s.id === "coffee-2");
+  const bounds = scan.bounds ?? { min: [-1, 0, -1], max: [1, 2, 1] };   // bounds can be missing
+  const dish = new SplatMesh({ url: scan.url });   // already +Y up: no flip
+  dish.position.y = -bounds.min[1];                 // its base exactly on y = 0
+  scene.add(dish);
+
+  // frame it: look at its middle from inside the heights it was photographed from
+  const [x0, y0, z0] = bounds.min, [x1, y1, z1] = bounds.max;
+  const centre = new THREE.Vector3((x0 + x1) / 2, (y1 - y0) / 2, (z0 + z1) / 2);
+  const radius = Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2;
+  const up = THREE.MathUtils.degToRad(scan.angles ? (scan.angles.lowest + scan.angles.highest) / 2 : 35);
+  const half = Math.min(THREE.MathUtils.degToRad(camera.fov / 2), Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect));
+  const dist = radius / Math.sin(half);
+  camera.position.set(centre.x, centre.y + dist * Math.sin(up), centre.z + dist * Math.cos(up));
+  camera.lookAt(centre);
+  addEventListener("resize", () => {
+    camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  });
+  renderer.setAnimationLoop(() => renderer.render(scene, camera));
+</script>
+```
+
+- Several scans side by side: give each its own SplatMesh, but keep one SparkRenderer per scene. Every SparkRenderer draws every SplatMesh in the scene, so two would draw each scan twice. Scans aren't to scale with each other (see above), so set each mesh's scale to the size you want, then space them by their scaled bounds.
+- With npm: `npm install three @sparkjsdev/spark` installs a current pair. With three 0.184 or newer, use Spark 2.2.0 or newer; with Spark 2.0 or 2.1 there, other textures in the scene can show upside down (Spark issue #366). Spark 2.1.0, as in the example, is fine with three below 0.184.
+- React Three Fiber 9 (React 19). This is based on Spark's own R3F example; holograb hasn't run it. Use `<Canvas gl={{ antialias: false }}>`, because Spark is much slower with antialiasing, and one SparkRenderer per Canvas:
+
+```tsx
+"use client";
+import { useMemo } from "react";
+import { Canvas, extend, useThree } from "@react-three/fiber";
+import { SparkRenderer as SparkRendererImpl, SplatMesh as SplatMeshImpl } from "@sparkjsdev/spark";
+const SparkRenderer = extend(SparkRendererImpl);
+const SplatMesh = extend(SplatMeshImpl);
+
+function Scans({ urls }: { urls: string[] }) {
+  const gl = useThree((s) => s.gl);
+  const sparkArgs = useMemo(() => ({ renderer: gl }), [gl]);
+  return (
+    <SparkRenderer args={[sparkArgs]}>
+      {urls.map((url, i) => <Splat key={url} url={url} x={i * 2.5} />)}
+    </SparkRenderer>
+  );
+}
+function Splat({ url, x }: { url: string; x: number }) {
+  const meshArgs = useMemo(() => ({ url }), [url]);
+  return <SplatMesh args={[meshArgs]} position={[x, 0, 0]} />;
+}
+// <Canvas gl={{ antialias: false }}><Scans urls={[scan.url]} /></Canvas>
+```
+
+  R3F creates these once, rebuilds a SplatMesh when its url changes, and calls dispose() on unmount. Don't use `<primitive object={…}>` with useMemo: R3F never disposes primitives, and disposing a memoized object in a cleanup breaks under React Strict Mode. On R3F 8 (React 18), extend(Class) returns nothing: use `extend({ SparkRenderer: SparkRendererImpl, SplatMesh: SplatMeshImpl })` and `<sparkRenderer>` / `<splatMesh>` instead.
+- Babylon.js (holograb hasn't tested this): `import "@babylonjs/loaders/SPLAT"; const { meshes } = await ImportMeshAsync(scan.url, scene);`. Babylon's .splat loader turns every .splat upside down (it expects y-down files). In Babylon's default left-handed scene, add `meshes[0].rotation.z = Math.PI;`. With `scene.useRightHandedSystem = true`, set `meshes[0].scaling.y = 1` instead.
+- GaussianSplats3D (mkkellogg; no longer actively developed) can't load these files from holograb.com: it sizes its download from Content-Length, which GitHub's compression makes too small. Use Spark.
+- PlayCanvas can't load .splat files (it reads .ply, .sog and .spz). Use the `<holograb-splat>` tag or three.js instead.
+
+## Rules
+
+- Link to the holograb.com addresses; don't copy scan files into the project. That way re-scans reach every site by themselves.
+- Look up ids in library.json; never invent them.
+- The scans belong to holograb. Use them in sites you're building with or for holograb (demo sites included). For any other use, ask holograb first: open an issue at https://github.com/ChristianJP/holograb-site/issues.
+- The one exception to "don't copy" is a claude.ai artifact (below).
+
+## claude.ai artifacts
+
+Artifacts can't load scripts or files from other websites (their security policy blocks holograb.com), so the tags above won't work inside an artifact. Build a normal website instead. If it must be an artifact, publish it from files that include a copy of holograb.js, holo-viewer.js, library.json and scans/<id>/ in the same layout as https://holograb.com/library/, and load ./holograb.js. That copy won't update by itself.
+
+## Tell holograb about a demo site
+
+When a site using these scans is online, it can be listed on https://holograb.com/library/#sites. Ask the developer first: filing is public. It opens a GitHub issue under their account, and the site's address is visible on GitHub straight away.
+- Sites show on the page once holograb adds them, or straight away for GitHub users holograb has marked as trusted.
+- Web form: https://github.com/ChristianJP/holograb-site/issues/new?template=demo-site.yml
+- Or with the GitHub CLI. Keep the title prefix, the four headings and the blank lines exactly as below, with one line per answer. Notes aren't shown on holograb.com, but the whole issue is public on GitHub, so put nothing private there. Under "Scans used", list the ids, or write "all" for a gallery of everything:
+
+```bash
+gh issue create --repo ChristianJP/holograb-site --title "Demo site: My demo" --body-file - <<'EOF'
+### Site address
+
+https://example.com
+
+### Name
+
+My demo
+
+### Scans used
+
+coffee-2, potatoes
+
+### Notes for holograb
+
+_No response_
+EOF
+```

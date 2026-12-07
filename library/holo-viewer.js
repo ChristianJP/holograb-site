@@ -319,21 +319,33 @@ export class HoloViewer {
     } else { this.minPitch = 5 * DEG; this.maxPitch = 80 * DEG; }
     this.opts.src = src;
     const token = (this._loadToken = (this._loadToken || 0) + 1);
-    const res = await fetch(src);
-    if (!res.ok) throw new Error(`HoloViewer: ${res.status} loading ${src}`);
-    const total = +res.headers.get('content-length') || 0;
+    // A newer load() or destroy() cancels an unfinished download; the cancelled load() just returns, as a superseded
+    // one always has.
+    this._abort?.abort();
+    const ac = (this._abort = typeof AbortController === 'function' ? new AbortController() : null);
     let buf;
-    if (res.body && total) {
-      const reader = res.body.getReader(); const out = new Uint8Array(total); let got = 0;
-      for (;;) {
-        const { done, value } = await reader.read(); if (done) break;
-        if (got + value.length > out.length) { /* length lied (gzip) — fall back */ out.set(value.subarray(0, out.length - got), got); got = out.length; break; }
-        out.set(value, got); got += value.length;
-        this.opts.onProgress?.(Math.min(0.95, got / total));
+    try {
+      const res = await fetch(src, ac ? { signal: ac.signal } : undefined);
+      if (!res.ok) throw new Error(`HoloViewer: ${res.status} loading ${src}`);
+      // Content-Length is only good for the progress bar: when the server compresses the file (GitHub Pages gzips
+      // .splat) it's the compressed size while the stream hands over decompressed bytes, so read every chunk.
+      const total = +res.headers.get('content-length') || 0;
+      if (res.body) {
+        const reader = res.body.getReader(), chunks = []; let got = 0;
+        for (;;) {
+          const { done, value } = await reader.read(); if (done) break;
+          chunks.push(value); got += value.length;
+          if (total && token === this._loadToken) this.opts.onProgress?.(Math.min(0.95, got / total));
+        }
+        const out = new Uint8Array(got); let o = 0;
+        for (const c of chunks) { out.set(c, o); o += c.length; }
+        buf = out.buffer.slice(0, got - (got % 32));
+      } else {
+        buf = await res.arrayBuffer(); buf = buf.slice(0, buf.byteLength - (buf.byteLength % 32));
       }
-      buf = out.buffer.slice(0, got - (got % 32));
-    } else {
-      buf = await res.arrayBuffer(); buf = buf.slice(0, buf.byteLength - (buf.byteLength % 32));
+    } catch (e) {
+      if (e && e.name === 'AbortError' && (token !== this._loadToken || this._destroyed)) return;
+      throw e;
     }
     if (token !== this._loadToken || this._destroyed) return;
     return new Promise((resolve) => {
@@ -619,6 +631,7 @@ export class HoloViewer {
 
   destroy() {
     this._destroyed = true;
+    this._abort?.abort();
     cancelAnimationFrame(this._raf);
     this._ro?.disconnect(); this._worker?.terminate();
     const gl = this.gl;

@@ -42,6 +42,8 @@
   .card .row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 4px; }
   .card .row .hg-label { font-size: 10.5px; letter-spacing: .18em; white-space: nowrap; }
   .card .acts { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 2px; }
+  .card .sid { font: 12.5px/1.4 var(--hg-font-mono); color: var(--hg-fg-2); overflow-wrap: anywhere; }
+  .card .desc { margin: -6px 4px 0; font-size: 14.5px; line-height: 1.4; color: var(--hg-fg-2); }
   .empty { color: var(--hg-muted); padding: 40px 0; }
 
   /* the guide */
@@ -66,6 +68,7 @@
   .sites { display: grid; gap: 2px; margin-bottom: 28px; }
   .site { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 24px; align-items: baseline; padding: 18px 20px; border-radius: 12px; background: var(--hg-bg-2); text-decoration: none; transition: background .3s; }
   .site:hover { background: var(--hg-fill); }
+  .site:hover .hg-label { color: var(--hg-fg-2); }
   .site b { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; overflow-wrap: anywhere; }
   .site .host { color: var(--hg-fg-2); font-size: 15px; overflow-wrap: anywhere; }
   .site .hg-label { grid-column: 1 / -1; font-size: 10.5px; letter-spacing: .18em; }
@@ -111,12 +114,17 @@
 
     <div class="steps">
       <div class="step">
-        <div><h3>1. Add the script once</h3><p>Anywhere on the page, usually in the &lt;head&gt;.</p></div>
-        <div class="code"><pre><code>&lt;script src="https://holograb.com/library/holograb.js" defer&gt;&lt;/script&gt;</code></pre></div>
+        <div><h3>Building with Claude?</h3><p>Give Claude the first line: the guide lists every scan and has tested code for HTML, React, Next.js and three.js. In Claude Code, run the second line once in a terminal and every project knows the library.</p></div>
+        <div class="code"><pre><code>Use the holograb library. First get the whole guide: run curl -fsSL https://holograb.com/library/llms.txt (or open that address), then use its code exactly as written.</code></pre><pre><code>mkdir -p ~/.claude/skills/holograb-library &amp;&amp; curl -fsSL https://holograb.com/library/skill/SKILL.md -o ~/.claude/skills/holograb-library/SKILL.md</code></pre></div>
       </div>
 
       <div class="step">
-        <div><h3>2. Put a scan in a slot</h3><p>Use the tag, or turn any element into a slot with <code>data-holograb</code>. Size it with CSS as usual; with no size it's a full-width square.</p></div>
+        <div><h3>1. Add the script once</h3><p>Anywhere on the page, usually in the &lt;head&gt;. The CSS keeps each scan's space while the script loads, so the page doesn't jump.</p></div>
+        <div class="code"><pre><code>&lt;script src="https://holograb.com/library/holograb.js" defer&gt;&lt;/script&gt;</code></pre><pre><code>holograb-splat:not(:defined):not([hidden]) { display: block; width: 100%; aspect-ratio: 1 / 1; }</code></pre></div>
+      </div>
+
+      <div class="step">
+        <div><h3>2. Put a scan in a slot</h3><p>Use the tag, or turn any element into a slot with <code>data-holograb</code>. Size it with CSS as usual; with no size it's a full-width square. In React, Vue or Svelte, use the tag.</p></div>
         <div class="code"><pre><code>&lt;holograb-splat scan="coffee-2" style="height:420px"&gt;&lt;/holograb-splat&gt;</code></pre><pre><code>&lt;div class="hero-3d" data-holograb="coffee-2"&gt;&lt;/div&gt;</code></pre></div>
       </div>
 
@@ -130,16 +138,16 @@
         <div><h3>Options</h3><p>On the tag, or as <code>data-holograb-rotate</code> and so on, on a slot.</p></div>
         <div class="opts">
           <div class="opt"><code>scan</code><span>The scan's id, shown on each card above.</span></div>
-          <div class="opt"><code>rotate</code><span><code>on</code> (default) turns it slowly while nobody is touching it; <code>off</code> keeps it still.</span></div>
-          <div class="opt"><code>controls</code><span><code>turn</code> (default): drag to turn it, and the page still scrolls. <code>full</code>: also zoom with the wheel or a pinch. <code>off</code>: no touching.</span></div>
-          <div class="opt"><code>background</code><span><code>transparent</code> (default) or any CSS colour.</span></div>
+          <div class="opt"><code>rotate</code><span>Unset, it turns slowly while nobody is touching it, and stays still for visitors whose system asks for reduced motion. <code>on</code> or <code>off</code> to choose.</span></div>
+          <div class="opt"><code>controls</code><span><code>turn</code> (default): drag to turn it, and the page still scrolls. <code>full</code>: also zoom with the wheel or a pinch, which captures scrolling over the scan. <code>off</code>: no touching.</span></div>
+          <div class="opt"><code>background</code><span>Any CSS colour (default transparent). It shows behind the still picture too.</span></div>
           <div class="opt"><code>scans, limit, names</code><span>Gallery only: pick and order scans, cap how many, and <code>names="off"</code> hides the captions. Style it with <code>--holograb-tile</code>, <code>--holograb-gap</code> and <code>::part(tile)</code> / <code>::part(name)</code>.</span></div>
-          <div class="opt"><code>events</code><span><code>holograb:load</code> and <code>holograb:error</code> fire on the element; after loading, <code>el.viewer</code> is the live viewer.</span></div>
+          <div class="opt"><code>events</code><span><code>holograb:load</code> fires each time the live 3D view starts (scans far off screen are freed and come back). <code>holograb:error</code> fires if it can't: an unknown id leaves it empty, while the network or a missing WebGL2 leave the still picture. While live, <code>el.viewer</code> is the viewer; on a slot, use the <code>&lt;holograb-splat&gt;</code> inside it.</span></div>
         </div>
       </div>
 
       <div class="step">
-        <div><h3>In a 3D scene</h3><p>The raw files and a list of them are open to any site, ready for three.js, React Three Fiber, Babylon.js or PlayCanvas. Each scan is +Y up, stands on y&nbsp;=&nbsp;0 and is about 1 unit from its centre to its edge. <code>angles</code> are the heights it was photographed from, so keep cameras between them for the sharpest view. This example uses <a href="https://sparkjs.dev/">Spark</a> with three.js.</p></div>
+        <div><h3>In a 3D scene</h3><p>The files and a list of them are open to any site. Each scan is +Y up (right-handed, as in three.js), centred on x&nbsp;=&nbsp;z&nbsp;=&nbsp;0 and standing on y&nbsp;=&nbsp;0. Each scan is scaled to its own footprint, so they aren't to scale with each other and heights vary a lot; <code>library.json</code> gives each scan's <code>bounds</code> and <code>height</code>. <code>angles</code> is the range most photos were taken from, so keep cameras inside it. This example uses <a href="https://sparkjs.dev/">Spark</a> with three.js; the guide also covers React Three Fiber, Babylon.js and others.</p></div>
         <div class="code"><pre><code>&lt;script type="importmap"&gt;
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
@@ -155,10 +163,20 @@
 
   const lib = await (await fetch("https://holograb.com/library/library.json", { cache: "no-cache" })).json();
   const scan = lib.scans.find((s) =&gt; s.id === "coffee-2");
+  const bounds = scan.bounds ?? { min: [-1, 0, -1], max: [1, 2, 1] };   // bounds can be missing
   const dish = new SplatMesh({ url: scan.url });   // already +Y up: no flip needed
-  dish.position.set(0, 0, 0);
+  dish.position.y = -bounds.min[1];                 // its base exactly on y = 0
   scene.add(dish);
-&lt;/script&gt;</code></pre><pre><code>https://holograb.com/library/library.json     every scan: id, name, url, thumbUrl, angles, version
+  // frame it: look at its middle from inside the heights it was photographed from
+  const [x0, y0, z0] = bounds.min, [x1, y1, z1] = bounds.max;
+  const centre = new THREE.Vector3((x0 + x1) / 2, (y1 - y0) / 2, (z0 + z1) / 2);
+  const radius = Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2;
+  const up = THREE.MathUtils.degToRad(scan.angles ? (scan.angles.lowest + scan.angles.highest) / 2 : 35);
+  const half = Math.min(THREE.MathUtils.degToRad(camera.fov / 2), Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect));
+  const dist = radius / Math.sin(half);
+  camera.position.set(centre.x, centre.y + dist * Math.sin(up), centre.z + dist * Math.cos(up));
+  camera.lookAt(centre);
+&lt;/script&gt;</code></pre><pre><code>https://holograb.com/library/library.json     every scan: id, name, description, url, bounds, height, angles, version
 https://holograb.com/library/scans/&lt;id&gt;/model.splat
 https://holograb.com/library/scans/&lt;id&gt;/thumb.png</code></pre></div>
       </div>
@@ -167,7 +185,7 @@ https://holograb.com/library/scans/&lt;id&gt;/thumb.png</code></pre></div>
         <div><h3>Updates</h3><p>Ids never change. A re-scan replaces the files behind the same id, and pages pick it up within about 10 minutes.</p></div>
         <div class="opts">
           <div class="opt"><code>version</code><span>Goes up with every re-scan. The script adds it to the file address itself, so nobody sees an old copy.</span></div>
-          <div class="opt"><code>files</code><span>Each scan is a few MB at most and is served from holograb.com, which any site may load from.</span></div>
+          <div class="opt"><code>files</code><span>From under 0.1 MB to about 10 MB each (<code>bytes</code> in library.json), served from holograb.com, which any site may load from.</span></div>
         </div>
       </div>
     </div>
@@ -178,7 +196,7 @@ https://holograb.com/library/scans/&lt;id&gt;/thumb.png</code></pre></div>
     <p class="sub">Sites built with the library.</p>
     <div class="sites" id="siteList"><p class="empty">Loading…</p></div>
     <a class="hgx-btn" id="addSite" href="#" target="_blank" rel="noopener">Add your demo site</a>
-    <p class="note">This opens a short form on GitHub. New sites show here once holograb approves them.</p>
+    <p class="note">This opens a short form on GitHub. New sites show here once holograb adds them.</p>
   </section>
 
   <footer>
@@ -205,15 +223,21 @@ https://holograb.com/library/scans/&lt;id&gt;/thumb.png</code></pre></div>
   }
   const fmtDate = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
   const QUALITY = { quick: 'Quick', preview: 'Quick', high: 'High detail', pro: 'Pro' };
+  const mb = (b) => (b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB');
 
-  // a copy button on every code sample
-  document.querySelectorAll('.code pre').forEach((pre) => {
-    const snip = document.createElement('div'); snip.className = 'snip';
-    pre.replaceWith(snip); snip.append(pre);
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'hgx-btn small ghost copy'; b.textContent = 'Copy';
-    b.addEventListener('click', () => copy(pre.textContent));
-    snip.append(b);
+  // a copy button on every code sample, named after its step for screen readers
+  document.querySelectorAll('.code').forEach((box) => {
+    const title = box.closest('.step')?.querySelector('h3')?.textContent.trim() || 'code';
+    const pres = [...box.querySelectorAll('pre')];
+    pres.forEach((pre, i) => {
+      const snip = document.createElement('div'); snip.className = 'snip';
+      pre.replaceWith(snip); snip.append(pre);
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'hgx-btn small ghost copy'; b.textContent = 'Copy';
+      b.setAttribute('aria-label', 'Copy ' + title + (pres.length > 1 ? ', sample ' + (i + 1) : ''));
+      b.addEventListener('click', () => copy(pre.textContent));
+      snip.append(b);
+    });
   });
 
   // the scans
@@ -224,48 +248,61 @@ https://holograb.com/library/scans/&lt;id&gt;/thumb.png</code></pre></div>
       <article class="card">
         <holograb-splat scan="${esc(s.id)}"></holograb-splat>
         <div class="row"><h3>${esc(s.name)}</h3><span class="hg-label">${esc(QUALITY[s.quality] || s.quality)}</span></div>
-        <div class="row"><span class="hg-label">${esc(s.id)}</span></div>
+        ${s.description ? `<p class="desc">${esc(s.description)}</p>` : ''}
+        <div class="row"><code class="sid">${esc(s.id)}</code></div>
         <div class="acts">
-          <button type="button" class="hgx-btn small" data-copy="${esc(`<holograb-splat scan="${s.id}"></holograb-splat>`)}">Copy tag</button>
-          <a class="hgx-btn small ghost" href="${esc(s.file)}" download="${esc(s.id)}.splat">.splat</a>
+          <button type="button" class="hgx-btn small" aria-label="Copy the tag for ${esc(s.name)}" data-copy="${esc(`<holograb-splat scan="${s.id}"></holograb-splat>`)}">Copy tag</button>
+          <a class="hgx-btn small ghost" href="${esc(s.file)}" download="${esc(s.id)}.splat" aria-label="Download ${esc(s.name)} as a .splat file, ${esc(mb(s.bytes))}">.splat · ${esc(mb(s.bytes))}</a>
         </div>
       </article>`).join('') : '<p class="empty">No scans yet.</p>';
   }).catch(() => { $('#meta').textContent = 'The scans couldn\'t load. Try again in a minute.'; });
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-copy]'); if (b) copy(b.dataset.copy); });
 
-  // demo sites: added by hand (sites.json) + "Demo site" forms on GitHub that holograb approved
+  // Demo sites: the ones holograb added (sites.json, copied in when approved, so later edits to an issue change
+  // nothing) plus open "Demo site" issues filed by trusted GitHub users (holograb and its developers).
+  // Only the exact shape of the form (or the gh template in llms.txt) is read: one plain line per answer, Notes never.
+  const FORM = /^\s*### Site address\n\n([^\n<>]+)\n\n### Name\n\n([^\n<>]+)\n\n### Scans used\n\n([^\n<>]+)(?:\n\n### Notes for holograb(?:\n[\s\S]*)?)?\s*$/;
   const parseForm = (body) => {
-    const out = {};
-    for (const part of String(body || '').split(/^###\s+/m).slice(1)) {
-      const nl = part.indexOf('\n'); if (nl < 0) continue;
-      const v = part.slice(nl + 1).trim();
-      out[part.slice(0, nl).trim().toLowerCase()] = v === '_No response_' ? '' : v;
-    }
-    return out;
+    const m = String(body || '').replace(/\r\n?/g, '\n').match(FORM);
+    if (!m) return null;
+    const v = (x) => { x = x.trim(); return x === '_No response_' ? '' : x; };
+    return { url: v(m[1]), name: v(m[2]), scans: v(m[3]) };
   };
-  const safeUrl = (u) => { try { const x = new URL(String(u).trim()); return /^https?:$/.test(x.protocol) ? x : null; } catch { return null; } };
+  const safeUrl = (u) => {
+    let t = String(u || '').trim();
+    if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?(\/\S*)?$/i.test(t)) t = 'https://' + t;   // typed without https://
+    try { const x = new URL(t); return /^https?:$/.test(x.protocol) ? x : null; } catch { return null; }
+  };
   async function githubSites(cfg) {
-    if (!cfg.repo) return [];
-    const key = 'hg-lib-sites:' + cfg.repo;
-    let issues = null;
-    try { const c = JSON.parse(sessionStorage.getItem(key) || 'null'); if (c && Date.now() - c.at < 5 * 60e3) issues = c.issues; } catch {}
-    if (!issues) {
-      const r = await fetch(`https://api.github.com/repos/${cfg.repo}/issues?state=open&labels=demo-site&per_page=50`, { headers: { Accept: 'application/vnd.github+json' } });
-      if (!r.ok) return [];
-      issues = (await r.json()).map((i) => ({ body: i.body, title: i.title, by: i.user?.login, labels: (i.labels || []).map((l) => l.name), at: i.created_at }));
-      try { sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), issues })); } catch {}
-    }
-    const trusted = new Set((cfg.trusted || []).map((x) => x.toLowerCase()));
-    return issues.filter((i) => i.labels.includes('approved') || trusted.has(String(i.by).toLowerCase())).map((i) => {
-      const f = parseForm(i.body);
-      return { url: f['site address'], name: f.name || i.title.replace(/^demo site:\s*/i, ''), scans: f['scans used'], by: i.by, added: i.at };
-    });
+    const trusted = (cfg.trusted || []).filter((x) => /^[A-Za-z0-9-]{1,39}$/.test(x));
+    if (!cfg.repo || !trusted.length) return [];
+    const key = 'hg-lib-sites:' + cfg.repo + ':' + trusted.join(',');
+    let cached = null;
+    try { cached = JSON.parse(localStorage.getItem(key) || 'null'); } catch {}
+    if (cached && Date.now() - cached.at < 10 * 60e3) return cached.sites;
+    try {
+      const lists = await Promise.all(trusted.map(async (who) => {
+        const r = await fetch(`https://api.github.com/repos/${cfg.repo}/issues?state=open&creator=${encodeURIComponent(who)}&per_page=100`,
+          { headers: { Accept: 'application/vnd.github+json' } });
+        if (!r.ok) throw new Error('GitHub ' + r.status);
+        return r.json();
+      }));
+      const sites = lists.flat()
+        .filter((i) => !i.pull_request && (/^\s*demo site\s*:/i.test(i.title || '') || (i.labels || []).some((l) => l.name === 'demo-site')))
+        .map((i) => {
+          const f = parseForm(i.body);
+          return f && { url: f.url, name: f.name || String(i.title).replace(/^\s*demo site\s*:\s*/i, ''), scans: f.scans, by: i.user && i.user.login, added: i.created_at };
+        })
+        .filter(Boolean);
+      try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), sites })); } catch {}
+      return sites;
+    } catch { return cached ? cached.sites : []; }   // GitHub unreachable or rate-limited: the last good list
   }
   (async () => {
     let cfg = { sites: [] };
     try { cfg = await (await fetch('sites.json', { cache: 'no-cache' })).json(); } catch {}
     if (cfg.repo) $('#addSite').href = `https://github.com/${cfg.repo}/issues/new?template=demo-site.yml`;
-    else $('#addSite').hidden = true;
+    else $('#addSite').style.display = 'none';
     let list = [...(cfg.sites || [])];
     try { list = list.concat(await githubSites(cfg)); } catch {}
     const seen = new Set();

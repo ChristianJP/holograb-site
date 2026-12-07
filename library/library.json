@@ -1,44 +1,104 @@
 {
  "name": "holograb library",
- "about": "Real 3D scans (Gaussian splats) by holograb. Guide and preview: https://holograb.com/library/",
- "updated": "2026-12-07T02:58:33.696Z",
+ "about": "Real 3D scans (Gaussian splats) by holograb. Guide: https://holograb.com/library/llms.txt · page: https://holograb.com/library/",
+ "updated": "2026-12-07T18:59:23.892Z",
  "format": {
-  "file": ".splat — the antimatter15 layout: 32 bytes per splat, no header (position xyz float32, scale xyz float32, colour rgba uint8, rotation wxyz uint8)",
-  "up": "+Y",
-  "placement": "each scan stands on y = 0, centred on x = 0, z = 0",
-  "size": "about 1 unit from the centre to the edge of its footprint",
-  "angles": "the heights it was photographed from, in degrees above the ground; looking from lower shows guesses"
+  "file": ".splat — the antimatter15 layout: 32 bytes per splat, little-endian, no header (position xyz float32, scale xyz float32 as linear sigma, colour rgba uint8, rotation quaternion wxyz uint8)",
+  "up": "+Y, right-handed (as in three.js)",
+  "placement": "centred on x = 0, z = 0, standing on y = 0 (bounds.min[1] is where its base is)",
+  "size": "the footprint reaches up to about 1 unit from the centre; heights vary (see bounds and height)",
+  "bounds": "where the visible splats are, in scene units, ignoring faint splats and the outer 0.2% on each axis",
+  "angles": "the camera heights the photos were taken from, in degrees above the ground: lowest is the 10th percentile, highest the top one"
  },
  "scans": [
   {
    "id": "pepes-2-0",
    "name": "pepes 2.0",
-   "quality": "high",
-   "splats": 30018,
-   "bytes": 960576,
-   "version": 13,
-   "updated": "2026-12-07T02:18:30.267Z",
+   "description": "grilled chicken with yellow rice and shredded lettuce, no plate",
+   "quality": "pro",
+   "splats": 327549,
+   "bytes": 10481568,
+   "version": 26,
+   "updated": "2026-12-07T18:38:13.033Z",
    "angles": {
     "lowest": 34,
     "highest": 88
    },
+   "bounds": {
+    "min": [
+     -0.892,
+     0.033,
+     -0.976
+    ],
+    "max": [
+     1.044,
+     0.515,
+     0.972
+    ]
+   },
+   "height": 0.48,
    "file": "scans/pepes-2-0/model.splat",
    "thumb": "scans/pepes-2-0/thumb.png",
    "url": "https://holograb.com/library/scans/pepes-2-0/model.splat",
    "thumbUrl": "https://holograb.com/library/scans/pepes-2-0/thumb.png"
   },
   {
+   "id": "iced",
+   "name": "Iced",
+   "description": "iced coffee in a clear takeaway cup with a green straw",
+   "quality": "pro",
+   "splats": 62660,
+   "bytes": 2005120,
+   "version": 8,
+   "updated": "2026-12-07T04:09:08.221Z",
+   "angles": {
+    "lowest": 32,
+    "highest": 84
+   },
+   "bounds": {
+    "min": [
+     -1.033,
+     0.022,
+     -1.053
+    ],
+    "max": [
+     0.968,
+     4.492,
+     0.951
+    ]
+   },
+   "height": 4.47,
+   "file": "scans/iced/model.splat",
+   "thumb": "scans/iced/thumb.png",
+   "url": "https://holograb.com/library/scans/iced/model.splat",
+   "thumbUrl": "https://holograb.com/library/scans/iced/thumb.png"
+  },
+  {
    "id": "potatoes",
    "name": "potatoes",
-   "quality": "high",
-   "splats": 55697,
-   "bytes": 1782304,
-   "version": 10,
-   "updated": "2026-12-07T01:03:12.002Z",
+   "description": "baby potatoes in a wooden bowl",
+   "quality": "pro",
+   "splats": 284681,
+   "bytes": 9109792,
+   "version": 12,
+   "updated": "2026-12-07T03:29:46.478Z",
    "angles": {
     "lowest": 34,
     "highest": 77
    },
+   "bounds": {
+    "min": [
+     -1.017,
+     0.004,
+     -0.975
+    ],
+    "max": [
+     0.993,
+     0.58,
+     1
+    ]
+   },
+   "height": 0.58,
    "file": "scans/potatoes/model.splat",
    "thumb": "scans/potatoes/thumb.png",
    "url": "https://holograb.com/library/scans/potatoes/model.splat",
@@ -47,6 +107,7 @@
   {
    "id": "tissue-box",
    "name": "TISSUE BOX",
+   "description": "white embossed tissue box",
    "quality": "high",
    "splats": 85370,
    "bytes": 2731840,
@@ -56,6 +117,19 @@
     "lowest": 35,
     "highest": 75
    },
+   "bounds": {
+    "min": [
+     -0.964,
+     0.214,
+     -0.956
+    ],
+    "max": [
+     0.969,
+     2.76,
+     0.957
+    ]
+   },
+   "height": 2.55,
    "file": "scans/tissue-box/model.splat",
    "thumb": "scans/tissue-box/thumb.png",
    "url": "https://holograb.com/library/scans/tissue-box/model.splat",
@@ -64,6 +138,7 @@
   {
    "id": "grape-scan",
    "name": "GRAPE SCAN",
+   "description": "a few red grapes on a black plate, a quick scan",
    "quality": "preview",
    "splats": 1698,
    "bytes": 54336,
@@ -73,6 +148,19 @@
     "lowest": 60,
     "highest": 81
    },
+   "bounds": {
+    "min": [
+     -0.931,
+     0.002,
+     -0.894
+    ],
+    "max": [
+     0.953,
+     0.442,
+     1.019
+    ]
+   },
+   "height": 0.44,
    "file": "scans/grape-scan/model.splat",
    "thumb": "scans/grape-scan/thumb.png",
    "url": "https://holograb.com/library/scans/grape-scan/model.splat",
@@ -81,6 +169,7 @@
   {
    "id": "tissue-v2",
    "name": "tissue v2",
+   "description": "the same white embossed tissue box, a second scan",
    "quality": "high",
    "splats": 36291,
    "bytes": 1161312,
@@ -90,31 +179,28 @@
     "lowest": 29,
     "highest": 76
    },
+   "bounds": {
+    "min": [
+     -0.971,
+     0.005,
+     -1.014
+    ],
+    "max": [
+     0.974,
+     2.509,
+     0.976
+    ]
+   },
+   "height": 2.5,
    "file": "scans/tissue-v2/model.splat",
    "thumb": "scans/tissue-v2/thumb.png",
    "url": "https://holograb.com/library/scans/tissue-v2/model.splat",
    "thumbUrl": "https://holograb.com/library/scans/tissue-v2/thumb.png"
   },
   {
-   "id": "iced",
-   "name": "Iced",
-   "quality": "pro",
-   "splats": 31350,
-   "bytes": 1003200,
-   "version": 3,
-   "updated": "2026-12-06T16:32:57.244Z",
-   "angles": {
-    "lowest": 32,
-    "highest": 84
-   },
-   "file": "scans/iced/model.splat",
-   "thumb": "scans/iced/thumb.png",
-   "url": "https://holograb.com/library/scans/iced/model.splat",
-   "thumbUrl": "https://holograb.com/library/scans/iced/thumb.png"
-  },
-  {
    "id": "carrots-n-pizza",
    "name": "Carrots N Pizza",
+   "description": "a pizza slice with carrots and yellow rice on a white plate",
    "quality": "high",
    "splats": 35633,
    "bytes": 1140256,
@@ -124,6 +210,19 @@
     "lowest": 57,
     "highest": 84
    },
+   "bounds": {
+    "min": [
+     -0.989,
+     0.004,
+     -0.983
+    ],
+    "max": [
+     0.961,
+     0.382,
+     0.964
+    ]
+   },
+   "height": 0.38,
    "file": "scans/carrots-n-pizza/model.splat",
    "thumb": "scans/carrots-n-pizza/thumb.png",
    "url": "https://holograb.com/library/scans/carrots-n-pizza/model.splat",
@@ -132,6 +231,7 @@
   {
    "id": "banan",
    "name": "Banan",
+   "description": "a ripe banana",
    "quality": "high",
    "splats": 10053,
    "bytes": 321696,
@@ -141,6 +241,19 @@
     "lowest": 44,
     "highest": 83
    },
+   "bounds": {
+    "min": [
+     -0.399,
+     -0.05,
+     -0.939
+    ],
+    "max": [
+     0.43,
+     0.468,
+     0.947
+    ]
+   },
+   "height": 0.52,
    "file": "scans/banan/model.splat",
    "thumb": "scans/banan/thumb.png",
    "url": "https://holograb.com/library/scans/banan/model.splat",
@@ -149,11 +262,25 @@
   {
    "id": "coffee-2",
    "name": "coffee 2",
+   "description": "white mug with a bicycle print",
    "quality": "high",
    "splats": 23824,
    "bytes": 762368,
    "version": 8,
    "updated": "2026-11-20T18:24:44.657Z",
+   "bounds": {
+    "min": [
+     -0.705,
+     0.002,
+     -0.875
+    ],
+    "max": [
+     0.705,
+     1.421,
+     0.897
+    ]
+   },
+   "height": 1.42,
    "file": "scans/coffee-2/model.splat",
    "thumb": "scans/coffee-2/thumb.png",
    "url": "https://holograb.com/library/scans/coffee-2/model.splat",
@@ -162,6 +289,7 @@
   {
    "id": "flask",
    "name": "Flask",
+   "description": "dark navy insulated bottle with a metal lid",
    "quality": "high",
    "splats": 6264,
    "bytes": 200448,
@@ -171,6 +299,19 @@
     "lowest": 33,
     "highest": 69
    },
+   "bounds": {
+    "min": [
+     -0.952,
+     0.016,
+     -0.876
+    ],
+    "max": [
+     0.944,
+     7.213,
+     0.873
+    ]
+   },
+   "height": 7.2,
    "file": "scans/flask/model.splat",
    "thumb": "scans/flask/thumb.png",
    "url": "https://holograb.com/library/scans/flask/model.splat",
