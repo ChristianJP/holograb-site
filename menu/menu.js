@@ -154,14 +154,16 @@ function render(data, theme) {
     el.addEventListener('click', open);
     el.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), open()));
   });
-  app.querySelector('#close').addEventListener('click', () => history.state?.hgItem ? history.back() : closeItem(true));
+  // Close: a dish opened from the menu has its own history entry, so go back to the menu's. A dish the page was
+  // opened on (a QR code or a shared link, marked deep) has nothing behind it in a fresh tab, so close it in place.
+  app.querySelector('#close').addEventListener('click', () => history.state?.hgItem && !history.state.deep ? history.back() : closeItem(true));
   addEventListener('keydown', (e) => e.key === 'Escape' && sheetOpen && app.querySelector('#close').click());
   addEventListener('popstate', () => {
     const id = history.state?.hgItem; id && byId[id] ? openItem(byId[id], false) : closeItem(false);
   });
 
   setupLive(theme);
-  if (deepItem && byId[deepItem]) { history.replaceState({ hgItem: deepItem }, '', menuPath(deepItem)); openItem(byId[deepItem], false); }
+  if (deepItem && byId[deepItem]) { history.replaceState({ hgItem: deepItem, deep: true }, '', menuPath(deepItem)); openItem(byId[deepItem], false); }
 }
 
 // ---- live 3D on the focused card (1 context) + sheet (1 context) = max 2
