@@ -22,7 +22,11 @@ let view = (() => { try { return localStorage.getItem('hg-menu-view') === '3d' ?
 const FONTS = { grotesk: "var(--hg-font-display)", serif: "'Instrument Serif', 'Playfair Display', Georgia, serif", mono: 'var(--hg-font-mono)' };
 
 function menuPath(itemId) {
-  if (mIdx >= 0) return `/m/${slug}${itemId ? '/' + itemId : ''}${location.search}`;
+  if (mIdx >= 0) {   // /m/<menu>/<dish>: the dish is in the path, so drop any ?item= (the website's 404 redirect adds one)
+    const u = new URLSearchParams(location.search); u.delete('item');
+    const s = u.toString();
+    return `/m/${slug}${itemId ? '/' + itemId : ''}${s ? '?' + s : ''}`;
+  }
   const u = new URLSearchParams(location.search); itemId ? u.set('item', itemId) : u.delete('item');
   return location.pathname + '?' + u.toString();
 }

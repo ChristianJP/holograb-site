@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Not found — holograb®</title>
+<link rel="icon" href="/brand/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
 <script>
   var m = location.pathname.match(/^\/m\/([^/]+)\/([^/]+)\/?$/);
-  if (m) location.replace('/m/' + m[1] + '/?item=' + encodeURIComponent(m[2]) + location.hash);
+  if (m) location.replace('/m/' + m[1] + '/?item=' + encodeURIComponent(m[2]) + (location.search ? '&' + location.search.slice(1) : '') + location.hash);
 </script>
 <link rel="stylesheet" href="/brand/tokens.css">
 <link rel="stylesheet" href="/landing/base.css">
