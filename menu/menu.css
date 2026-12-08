@@ -193,3 +193,45 @@ body.v-list .ph-i { font-size: 24px; }
   body.v-list .item { grid-template-columns: 1fr 84px; }
   body.v-list .media { width: 84px; }
 }
+
+/* ================= italia — elegant Italian: cream paper, one red ink, script section titles, Bodoni caps ================= */
+.t-italia { --bg: #efe9dd; --fg: #b3341f; --fg2: #a2402c; --muted: #b7735f; --fill: #e6dccb; --accent: #b3341f; --display: 'Bodoni Moda', 'Didot', Georgia, serif; }
+.t-italia body, body.t-italia { font-family: 'Jost', var(--hg-font-display); }
+.t-italia .glow { display: none; }
+.t-italia .hero { text-align: center; }
+.t-italia .topbar { justify-content: space-between; }
+.t-italia .topbar .hg-label { color: var(--muted); }
+.t-italia .name, .t-italia .name.long, .t-italia .name.xlong { font-family: 'Bodoni Moda', Georgia, serif; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; line-height: 1.05; font-size: clamp(30px, 9vw, 72px); }
+.t-italia .tagline { font-family: 'Pinyon Script', cursive; font-size: 30px; color: var(--fg); margin: 6px auto 0; }
+.t-italia .hero::after { content: '◆'; display: block; margin-top: 14px; font-size: 9px; color: var(--fg); letter-spacing: 0; background: linear-gradient(var(--fg), var(--fg)) left center / 38% 1px no-repeat, linear-gradient(var(--fg), var(--fg)) right center / 38% 1px no-repeat; width: 190px; margin-left: auto; margin-right: auto; }
+.t-italia .cats { background: color-mix(in srgb, var(--bg) 92%, transparent); }
+.t-italia .cats-in { justify-content: safe center; }
+.t-italia .cats a { color: var(--muted); font-family: 'Jost', sans-serif; letter-spacing: .24em; }
+.t-italia .cats a.on { color: var(--fg); }
+.t-italia .cat-h { font-family: 'Pinyon Script', cursive; font-weight: 400; letter-spacing: 0; font-size: 46px; text-transform: none; }
+.t-italia .cat-h .cat-t { justify-content: center; position: relative; }
+.t-italia .cat-h .cat-r { position: absolute; right: 0; }
+.t-italia .cat-h .n { color: var(--muted); }
+.t-italia .row h3, .t-italia .row h2 { font-family: 'Bodoni Moda', Georgia, serif; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; color: var(--fg); }
+.t-italia .price { font-family: 'Bodoni Moda', Georgia, serif; color: var(--fg); letter-spacing: .04em; }
+.t-italia .desc { font-family: 'Jost', sans-serif; text-transform: uppercase; letter-spacing: .14em; font-size: 11px !important; line-height: 1.6; color: var(--fg2); }
+.t-italia .tag { background: transparent; color: var(--muted); padding: 0; }
+.t-italia .media { background: radial-gradient(ellipse 60% 50% at 50% 55%, #e6dccb 0%, transparent 72%); }
+.t-italia .item + .item { box-shadow: none !important; }
+.t-italia .feat .row h3::after { background: var(--fg); }
+.t-italia .viewtog, .t-italia .close { background: rgba(179,52,31,.1); color: var(--fg); }
+.t-italia .ph-i { color: var(--muted); }
+.t-italia .foot-t, .t-italia .addr { color: var(--muted); }
+.t-italia .sheet-body .row h2 { font-weight: 500; font-size: clamp(26px, 7vw, 40px); letter-spacing: .06em; }
+.t-italia .allergens { color: var(--muted); }
+@media (min-width: 760px) { .t-italia main, .t-italia .hero, .t-italia .cats-in { max-width: 820px; margin-left: auto; margin-right: auto; } }
+body.v-list.t-italia .cat-h { font-size: 42px; margin-bottom: 6px; }
+body.v-list.t-italia .tagline, body.t-italia .tagline { font-size: 28px; margin-top: 8px; }
+
+/* the dish's "Pop" look (its own choice in the app): richer colour on the picture and the live 3D */
+.pop-look .thumb, .pop-look .live, .pop-look.sheet-3d .sheet-live, .pop-look.sheet-3d .sheet-thumb { filter: contrast(1.03) saturate(1.1); }
+/* Italia, menu view: each dish picture sits in a thin red square frame, like a printed menu's vignette */
+body.v-list.t-italia .item { grid-template-columns: 1fr 78px; }
+body.v-list.t-italia .media { width: 78px; border-radius: 0; background: none; box-shadow: inset 0 0 0 1.5px var(--fg), inset 0 0 0 5px var(--bg), inset 0 0 0 6px color-mix(in srgb, var(--fg) 45%, transparent); }
+body.v-list.t-italia .media .thumb { inset: 9px; width: calc(100% - 18px); height: calc(100% - 18px); }
+@media (min-width: 760px) { body.v-list.t-italia .item { grid-template-columns: 1fr 96px; } body.v-list.t-italia .media { width: 96px; } }

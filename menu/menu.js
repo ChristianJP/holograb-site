@@ -27,7 +27,7 @@ function menuPath(itemId) {
   return location.pathname + '?' + u.toString();
 }
 function track(type, itemId) {
-  if (useFixtures || preview) return;
+  if (useFixtures || preview || q.get('peek') === '1') return;   // peek=1: the owner's live preview in the app
   fetch(`/api/public/${encodeURIComponent(slug)}/events`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type, itemId }), keepalive: true }).catch(() => {});
 }
 
@@ -45,13 +45,13 @@ function applyTheme(theme) {
   for (const k of ['template', 'font', 'layout']) if (q.get(k)) t[k] = q.get(k);
   if (q.get('accent')) t.accent = '#' + q.get('accent').replace(/^#/, '');
   if (q.has('show3d')) t.show3d = q.get('show3d') !== '0';
-  const tpl = ['noir', 'paper', 'market'].includes(t.template) ? t.template : 'noir';
+  const tpl = ['noir', 'paper', 'market', 'italia'].includes(t.template) ? t.template : 'noir';
   document.body.className = `t-${tpl} l-${t.layout === 'list' ? 'list' : 'grid'}`;
   const r = document.documentElement.style;
   r.setProperty('--accent', t.accent || '#ff4d2e');
   if (t.font && FONTS[t.font]) r.setProperty('--display', FONTS[t.font]);
   if (t.background) r.setProperty('--bg', t.background);
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', tpl === 'paper' ? '#f3efe6' : tpl === 'market' ? (t.accent || '#ff4d2e') : '#0b0b0b');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', tpl === 'paper' ? '#f3efe6' : tpl === 'italia' ? '#efe9dd' : tpl === 'market' ? (t.accent || '#ff4d2e') : '#0b0b0b');
   return { ...t, template: tpl };
 }
 
@@ -90,7 +90,7 @@ function render(data, theme) {
           <h2 class="cat-h"><button class="cat-t" type="button" aria-expanded="true"><span>${esc(g.c)}</span><span class="cat-r"><span class="hg-label n">${String(g.items.length).padStart(2, '0')}</span><span class="chev" aria-hidden="true"></span></span></button></h2>
           <div class="items">
             ${g.items.map((it) => `
-              <article class="item${it.available === false ? ' sold' : ''}${it.featured ? ' feat' : ''}" data-id="${esc(it.id)}" tabindex="0" role="button" aria-label="${esc(it.name)}">
+              <article class="item${it.available === false ? ' sold' : ''}${it.featured ? ' feat' : ''}${it.pop !== false ? ' pop-look' : ''}" data-id="${esc(it.id)}" tabindex="0" role="button" aria-label="${esc(it.name)}">
                 <div class="media" data-live="${theme.show3d !== false && it.model?.status === 'ready' && it.model?.splatUrl ? '1' : ''}">${media(it)}</div>
                 <div class="info">
                   <div class="row"><h3>${esc(it.name)}</h3><span class="price">${esc(it.priceLabel || '')}</span></div>
@@ -214,6 +214,7 @@ function openItem(it, push) {
   if (sheetViewer) { sheetViewer.destroy(); sheetViewer = null; }
   stage.innerHTML = '';
   stage.parentElement.classList.toggle('no-model', !it.model?.splatUrl);
+  stage.classList.toggle('pop-look', it.pop !== false);
   if (it.model?.splatUrl) {
     if (it.model.thumbUrl) stage.innerHTML = `<img class="sheet-thumb" src="${esc(it.model.thumbUrl)}" alt="">`;
     const host = document.createElement('div'); host.className = 'sheet-live'; stage.appendChild(host);

@@ -12,12 +12,14 @@ precision highp int;
 uniform highp usampler2D u_tex;
 uniform mat4 u_proj, u_view;
 uniform vec2 u_focal, u_viewport;
+uniform float u_cutY;
 in vec2 a_pos;
 in int a_index;
 out vec4 vColor;
 out vec2 vPos;
 void main() {
   uvec4 cen = texelFetch(u_tex, ivec2((uint(a_index) & 0x3ffu) << 1, uint(a_index) >> 10), 0);
+  if (uintBitsToFloat(cen.y) < u_cutY) { gl_Position = vec4(0.0, 0.0, 2.0, 1.0); return; }   // trim preview
   vec4 cam = u_view * vec4(uintBitsToFloat(cen.xyz), 1.0);
   vec4 p2 = u_proj * cam;
   float clip = 1.2 * p2.w;
@@ -62,6 +64,17 @@ void main() {
   float B = exp(A) * vColor.a;
   fragColor = vec4(B * vColor.rgb, B);
 }`;
+
+// trim plane (the owner's "Trim the bottom" screen): a flat translucent sheet at the cut height, behind the dish
+const PLANE_VERT = `#version 300 es
+uniform mat4 u_proj, u_view;
+in vec3 a_p;
+void main() { gl_Position = u_proj * u_view * vec4(a_p, 1.0); }`;
+const PLANE_FRAG = `#version 300 es
+precision mediump float;
+uniform vec4 u_c;
+out vec4 o;
+void main() { o = u_c; }`;
 
 // ---------------------------------------------------------------- worker (pack + sort)
 const WORKER_SRC = `
@@ -210,7 +223,8 @@ export class HoloViewer {
     const cs = this.canvas.style;
     cs.userSelect = 'none'; cs.webkitUserSelect = 'none'; cs.webkitTapHighlightColor = 'transparent';
     cs.outline = 'none';
-    this.yaw = this.opts.yaw; this.pitch = clamp(this.opts.pitch, 5 * DEG, 80 * DEG);
+    this.minPitch = 5 * DEG; this.maxPitch = 80 * DEG;
+    this.yaw = this.opts.yaw; this.pitch = clamp(this.opts.pitch, this.minPitch, this.maxPitch);
     this.distance = this.opts.distance || 3.2; this._userDistance = !!this.opts.distance;
     this.target = this.opts.target ? [...this.opts.target] : [0, 0.3, 0];
     this._autoFrame = { radius: 1 };
@@ -257,7 +271,7 @@ export class HoloViewer {
     this.prog = p;
     gl.useProgram(p);
     this.u = {};
-    for (const n of ['u_tex', 'u_proj', 'u_view', 'u_focal', 'u_viewport']) this.u[n] = gl.getUniformLocation(p, n);
+    for (const n of ['u_tex', 'u_proj', 'u_view', 'u_focal', 'u_viewport', 'u_cutY']) this.u[n] = gl.getUniformLocation(p, n);
     this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao);
     const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-2, -2, 2, -2, 2, 2, -2, 2]), gl.STATIC_DRAW);
@@ -269,6 +283,15 @@ export class HoloViewer {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     gl.uniform1i(this.u.u_tex, 0);
+    const pp = gl.createProgram();
+    gl.attachShader(pp, sh(gl.VERTEX_SHADER, PLANE_VERT)); gl.attachShader(pp, sh(gl.FRAGMENT_SHADER, PLANE_FRAG));
+    gl.linkProgram(pp);
+    this.planeProg = pp; this.planeU = { p: gl.getUniformLocation(pp, 'u_proj'), v: gl.getUniformLocation(pp, 'u_view'), c: gl.getUniformLocation(pp, 'u_c') };
+    this.planeVao = gl.createVertexArray(); gl.bindVertexArray(this.planeVao);
+    this.planeBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.planeBuf);
+    const pa = gl.getAttribLocation(pp, 'a_p'); gl.enableVertexAttribArray(pa); gl.vertexAttribPointer(pa, 3, gl.FLOAT, false, 0, 0);
+    gl.bindVertexArray(this.vao);
+    gl.useProgram(p);
     gl.disable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
     gl.blendFuncSeparate(gl.ONE_MINUS_DST_ALPHA, gl.ONE, gl.ONE_MINUS_DST_ALPHA, gl.ONE);
@@ -286,23 +309,43 @@ export class HoloViewer {
   }
 
   async load(src) {
+    // A scan carries the heights it was photographed from (…model.splat?v=3&el=49-84, degrees above the table).
+    // Turning lower than that shows angles no photo saw (blurry guesses), so the view stays within them.
+    const el = typeof src === 'string' && /[?&]el=(\d+)-(\d+)/.exec(src);
+    if (el) {
+      const lo = +el[1], hi = +el[2];
+      this.minPitch = clamp((lo - 12) * DEG, 5 * DEG, 80 * DEG); this.maxPitch = clamp((hi + 4) * DEG, this.minPitch, 85 * DEG);
+      if (this.pitch < this.minPitch || this.pitch > this.maxPitch) this.pitch = clamp((lo + (hi - lo) * 0.25) * DEG, this.minPitch, this.maxPitch);
+    } else { this.minPitch = 5 * DEG; this.maxPitch = 80 * DEG; }
     this.opts.src = src;
     const token = (this._loadToken = (this._loadToken || 0) + 1);
-    const res = await fetch(src);
-    if (!res.ok) throw new Error(`HoloViewer: ${res.status} loading ${src}`);
-    const total = +res.headers.get('content-length') || 0;
+    // A newer load() or destroy() cancels an unfinished download; the cancelled load() just returns, as a superseded
+    // one always has.
+    this._abort?.abort();
+    const ac = (this._abort = typeof AbortController === 'function' ? new AbortController() : null);
     let buf;
-    if (res.body && total) {
-      const reader = res.body.getReader(); const out = new Uint8Array(total); let got = 0;
-      for (;;) {
-        const { done, value } = await reader.read(); if (done) break;
-        if (got + value.length > out.length) { /* length lied (gzip) — fall back */ out.set(value.subarray(0, out.length - got), got); got = out.length; break; }
-        out.set(value, got); got += value.length;
-        this.opts.onProgress?.(Math.min(0.95, got / total));
+    try {
+      const res = await fetch(src, ac ? { signal: ac.signal } : undefined);
+      if (!res.ok) throw new Error(`HoloViewer: ${res.status} loading ${src}`);
+      // Content-Length is only good for the progress bar: when the server compresses the file (GitHub Pages gzips
+      // .splat) it's the compressed size while the stream hands over decompressed bytes, so read every chunk.
+      const total = +res.headers.get('content-length') || 0;
+      if (res.body) {
+        const reader = res.body.getReader(), chunks = []; let got = 0;
+        for (;;) {
+          const { done, value } = await reader.read(); if (done) break;
+          chunks.push(value); got += value.length;
+          if (total && token === this._loadToken) this.opts.onProgress?.(Math.min(0.95, got / total));
+        }
+        const out = new Uint8Array(got); let o = 0;
+        for (const c of chunks) { out.set(c, o); o += c.length; }
+        buf = out.buffer.slice(0, got - (got % 32));
+      } else {
+        buf = await res.arrayBuffer(); buf = buf.slice(0, buf.byteLength - (buf.byteLength % 32));
       }
-      buf = out.buffer.slice(0, got - (got % 32));
-    } else {
-      buf = await res.arrayBuffer(); buf = buf.slice(0, buf.byteLength - (buf.byteLength % 32));
+    } catch (e) {
+      if (e && e.name === 'AbortError' && (token !== this._loadToken || this._destroyed)) return;
+      throw e;
     }
     if (token !== this._loadToken || this._destroyed) return;
     return new Promise((resolve) => {
@@ -322,7 +365,7 @@ export class HoloViewer {
     if (d.type === 'packed') {
       this._texData = d.tex; this._texRows = d.rows; this.count = d.count;
       if (!this._lost) this._uploadTex();
-      this._frame(d.bounds);
+      this._bounds = d.bounds; this._frame(d.bounds);
       this._index = null; this._drawCount = 0; this._lastSortVP = null;
       this._requestSort(true);
     } else if (d.type === 'sorted') {
@@ -399,8 +442,15 @@ export class HoloViewer {
   setBackground(bg) { this._setBackground(bg); this._dirty = true; this._kick(); }
   setView({ yaw, pitch, distance } = {}) {
     if (yaw != null) this.yaw = yaw;
-    if (pitch != null) this.pitch = clamp(pitch, 5 * DEG, 80 * DEG);
+    if (pitch != null) this.pitch = clamp(pitch, this.minPitch, this.maxPitch);
     if (distance != null) { this.distance = distance; }
+    this._dirty = true; this._kick();
+  }
+  /** Trim preview: hide everything in the bottom `f` (0–0.6) of the dish's height. 0 shows it all. */
+  setCut(f, { plane } = {}) {
+    if (plane != null) this.showPlane = !!plane;
+    const b = this._bounds; if (!b) return;
+    this.cutY = f > 0 ? b.min[1] + f * (b.max[1] - b.min[1]) : -1e9;
     this._dirty = true; this._kick();
   }
   getView() { return { yaw: this.yaw, pitch: this.pitch, distance: this.distance, target: [...this.target] }; }
@@ -417,7 +467,7 @@ export class HoloViewer {
     const interacting = this._pointers.size > 0;
     // inertia
     if (!interacting && (Math.abs(this._vel.yaw) > 1e-4 || Math.abs(this._vel.pitch) > 1e-4)) {
-      this.yaw += this._vel.yaw; this.pitch = clamp(this.pitch + this._vel.pitch, 5 * DEG, 80 * DEG);
+      this.yaw += this._vel.yaw; this.pitch = clamp(this.pitch + this._vel.pitch, this.minPitch, this.maxPitch);
       const k = Math.pow(0.0025, dt); this._vel.yaw *= k; this._vel.pitch *= k;
       this._dirty = true; animating = true;
     }
@@ -440,9 +490,22 @@ export class HoloViewer {
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tex);
     gl.uniformMatrix4fv(this.u.u_proj, false, proj); gl.uniformMatrix4fv(this.u.u_view, false, view);
     gl.uniform2fv(this.u.u_focal, [fx, fy]); gl.uniform2fv(this.u.u_viewport, [w, h]);
+    gl.uniform1f(this.u.u_cutY, this.cutY ?? -1e9);
     gl.viewport(0, 0, w, h);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     if (this._drawCount) gl.drawArraysInstanced(gl.TRIANGLE_FAN, 0, 4, this._drawCount);
+    if (this.showPlane && this._bounds && this.planeProg) {
+      // drawn after the splats with the same front-to-back blending, so it shows only where the dish isn't (it sits under it)
+      const b = this._bounds, y = this.cutY > -1e8 ? this.cutY : b.min[1];
+      const cx = (b.min[0] + b.max[0]) / 2, cz = (b.min[2] + b.max[2]) / 2, r = Math.max(b.max[0] - b.min[0], b.max[2] - b.min[2]) * 0.75;
+      gl.useProgram(this.planeProg); gl.bindVertexArray(this.planeVao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.planeBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([cx - r, y, cz - r, cx + r, y, cz - r, cx + r, y, cz + r, cx - r, y, cz + r]), gl.DYNAMIC_DRAW);
+      gl.uniformMatrix4fv(this.planeU.p, false, proj); gl.uniformMatrix4fv(this.planeU.v, false, view);
+      gl.uniform4fv(this.planeU.c, [0.70 * 0.42, 0.20 * 0.42, 0.12 * 0.42, 0.42]);   // premultiplied red, 42 %
+      gl.drawArrays(gl.TRIANGLE_FAN, 0, 4);
+      gl.bindVertexArray(this.vao);
+    }
   }
 
   _render() {
@@ -531,7 +594,7 @@ export class HoloViewer {
       if (this._pointers.size === 1) {
         const r = c.getBoundingClientRect(); const s = 3.2 / Math.max(240, Math.min(r.width, r.height) * 1.4);
         const dyaw = -dx * s, dpitch = dy * s;
-        this.yaw += dyaw; this.pitch = clamp(this.pitch + dpitch, 5 * DEG, 80 * DEG);
+        this.yaw += dyaw; this.pitch = clamp(this.pitch + dpitch, this.minPitch, this.maxPitch);
         const now = performance.now(), dt = Math.max(1, now - (last || now)); last = now;
         const k = Math.min(1, 16 / dt);
         this._vel.yaw = this._vel.yaw * 0.4 + dyaw * k * 0.6; this._vel.pitch = this._vel.pitch * 0.4 + dpitch * k * 0.6;
@@ -568,6 +631,7 @@ export class HoloViewer {
 
   destroy() {
     this._destroyed = true;
+    this._abort?.abort();
     cancelAnimationFrame(this._raf);
     this._ro?.disconnect(); this._worker?.terminate();
     const gl = this.gl;
