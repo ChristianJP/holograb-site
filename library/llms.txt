@@ -2,17 +2,21 @@
 
 > Real 3D scans (Gaussian splats) by holograb, ready to put into any website or 3D scene. Everything here is public and may be loaded from any site (CORS is open). Page for people: https://holograb.com/library/
 
-Updated 2026-12-07 · 10 scans. Scan ids never change: a re-scan replaces the files behind the same id, so every site linking to it shows the new version within about 10 minutes. Never guess an id; use one from the list below or from library.json.
+Updated 2026-12-13 · 14 scans. Scan ids never change: a re-scan replaces the files behind the same id, so every site linking to it shows the new version within about 10 minutes. Never guess an id; use one from the list below or from library.json.
 
 ## Scans
 
 Live list (JSON): https://holograb.com/library/library.json
 
-- `pepes-2-0`: pepes 2.0 (grilled chicken with yellow rice and shredded lettuce, no plate) · quality pro · 0.48 units tall · 327,549 splats · photographed from 34°–88° above the ground
-- `iced`: Iced (iced coffee in a clear takeaway cup with a green straw) · quality pro · 4.47 units tall · 62,660 splats · photographed from 32°–84° above the ground
-- `potatoes`: potatoes (baby potatoes in a wooden bowl) · quality pro · 0.58 units tall · 284,681 splats · photographed from 34°–77° above the ground
+- `hot-honey-chicken`: hot honey chicken (a toasted hot honey chicken sandwich cut in half) · quality spirula · 0.76 units tall · 178,864 splats · photographed from 34°–73° above the ground
+- `fruit`: fruit (mango and plum pieces in a black bowl) · quality spirula · 0.44 units tall · 204,293 splats · photographed from 31°–86° above the ground
+- `pineapple-yoghurt`: pineapple yoghurt (pineapple chunks and chia seeds on yoghurt in a white bowl) · quality quick · 0.61 units tall · 195,244 splats · photographed from 37°–89° above the ground
+- `pepes-2-0`: pepes 2.0 (grilled chicken with yellow rice and shredded lettuce, no plate) · quality quick · 0.43 units tall · 210,863 splats · photographed from 34°–88° above the ground
+- `snowman-bao-bun`: snowman bao bun (a festive snowman-shaped bao bun with a green scarf) · quality spirula · 1.29 units tall · 199,196 splats · photographed from 37°–77° above the ground
+- `cup-of-tea`: cup of tea (a mug of milky tea with a hand-painted blue tit bird) · quality spirula · 1.29 units tall · 168,114 splats · photographed from 30°–85° above the ground
+- `potatoes`: potatoes (baby potatoes in a wooden bowl) · quality repair · 0.6 units tall · 184,795 splats · photographed from 34°–77° above the ground
 - `tissue-box`: TISSUE BOX (white embossed tissue box) · quality high · 2.55 units tall · 85,370 splats · photographed from 35°–75° above the ground
-- `grape-scan`: GRAPE SCAN (a few red grapes on a black plate, a quick scan) · quality preview · 0.44 units tall · 1,698 splats · photographed from 60°–81° above the ground
+- `iced`: Iced (iced coffee in a clear takeaway cup with a green straw) · quality pro · 4.47 units tall · 62,660 splats · photographed from 32°–84° above the ground
 - `tissue-v2`: tissue v2 (the same white embossed tissue box, a second scan) · quality high · 2.5 units tall · 36,291 splats · photographed from 29°–76° above the ground
 - `carrots-n-pizza`: Carrots N Pizza (a pizza slice with carrots and yellow rice on a white plate) · quality high · 0.38 units tall · 35,633 splats · photographed from 57°–84° above the ground
 - `banan`: Banan (a ripe banana) · quality high · 0.52 units tall · 10,053 splats · photographed from 44°–83° above the ground

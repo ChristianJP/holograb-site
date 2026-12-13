@@ -1,7 +1,7 @@
 {
  "name": "holograb library",
  "about": "Real 3D scans (Gaussian splats) by holograb. Guide: https://holograb.com/library/llms.txt · page: https://holograb.com/library/",
- "updated": "2026-12-07T18:59:23.892Z",
+ "updated": "2026-12-13T20:22:07.266Z",
  "format": {
   "file": ".splat — the antimatter15 layout: 32 bytes per splat, little-endian, no header (position xyz float32, scale xyz float32 as linear sigma, colour rgba uint8, rotation quaternion wxyz uint8)",
   "up": "+Y, right-handed (as in three.js)",
@@ -12,93 +12,217 @@
  },
  "scans": [
   {
+   "id": "hot-honey-chicken",
+   "name": "hot honey chicken",
+   "description": "a toasted hot honey chicken sandwich cut in half",
+   "quality": "spirula",
+   "splats": 178864,
+   "bytes": 5723648,
+   "version": 24,
+   "updated": "2026-12-13T20:18:48.799Z",
+   "angles": {
+    "lowest": 34,
+    "highest": 73
+   },
+   "bounds": {
+    "min": [
+     -0.788,
+     0.053,
+     -0.911
+    ],
+    "max": [
+     0.878,
+     0.816,
+     0.883
+    ]
+   },
+   "height": 0.76,
+   "file": "scans/hot-honey-chicken/model.splat",
+   "thumb": "scans/hot-honey-chicken/thumb.png",
+   "url": "https://holograb.com/library/scans/hot-honey-chicken/model.splat",
+   "thumbUrl": "https://holograb.com/library/scans/hot-honey-chicken/thumb.png"
+  },
+  {
+   "id": "fruit",
+   "name": "fruit",
+   "description": "mango and plum pieces in a black bowl",
+   "quality": "spirula",
+   "splats": 204293,
+   "bytes": 6537376,
+   "version": 5,
+   "updated": "2026-12-13T19:59:28.462Z",
+   "angles": {
+    "lowest": 31,
+    "highest": 86
+   },
+   "bounds": {
+    "min": [
+     -0.934,
+     -0.028,
+     -0.992
+    ],
+    "max": [
+     0.994,
+     0.409,
+     0.943
+    ]
+   },
+   "height": 0.44,
+   "file": "scans/fruit/model.splat",
+   "thumb": "scans/fruit/thumb.png",
+   "url": "https://holograb.com/library/scans/fruit/model.splat",
+   "thumbUrl": "https://holograb.com/library/scans/fruit/thumb.png"
+  },
+  {
+   "id": "pineapple-yoghurt",
+   "name": "pineapple yoghurt",
+   "description": "pineapple chunks and chia seeds on yoghurt in a white bowl",
+   "quality": "quick",
+   "splats": 195244,
+   "bytes": 6247808,
+   "version": 7,
+   "updated": "2026-12-13T19:12:15.606Z",
+   "angles": {
+    "lowest": 37,
+    "highest": 89
+   },
+   "bounds": {
+    "min": [
+     -0.99,
+     0.019,
+     -1.025
+    ],
+    "max": [
+     1.074,
+     0.628,
+     1.048
+    ]
+   },
+   "height": 0.61,
+   "file": "scans/pineapple-yoghurt/model.splat",
+   "thumb": "scans/pineapple-yoghurt/thumb.png",
+   "url": "https://holograb.com/library/scans/pineapple-yoghurt/model.splat",
+   "thumbUrl": "https://holograb.com/library/scans/pineapple-yoghurt/thumb.png"
+  },
+  {
    "id": "pepes-2-0",
    "name": "pepes 2.0",
    "description": "grilled chicken with yellow rice and shredded lettuce, no plate",
-   "quality": "pro",
-   "splats": 327549,
-   "bytes": 10481568,
-   "version": 26,
-   "updated": "2026-12-07T18:38:13.033Z",
+   "quality": "quick",
+   "splats": 210863,
+   "bytes": 6747616,
+   "version": 50,
+   "updated": "2026-12-13T19:11:49.369Z",
    "angles": {
     "lowest": 34,
     "highest": 88
    },
    "bounds": {
     "min": [
-     -0.892,
-     0.033,
-     -0.976
+     -0.951,
+     -0.021,
+     -0.98
     ],
     "max": [
-     1.044,
-     0.515,
-     0.972
+     0.996,
+     0.413,
+     0.969
     ]
    },
-   "height": 0.48,
+   "height": 0.43,
    "file": "scans/pepes-2-0/model.splat",
    "thumb": "scans/pepes-2-0/thumb.png",
    "url": "https://holograb.com/library/scans/pepes-2-0/model.splat",
    "thumbUrl": "https://holograb.com/library/scans/pepes-2-0/thumb.png"
   },
   {
-   "id": "iced",
-   "name": "Iced",
-   "description": "iced coffee in a clear takeaway cup with a green straw",
-   "quality": "pro",
-   "splats": 62660,
-   "bytes": 2005120,
-   "version": 8,
-   "updated": "2026-12-07T04:09:08.221Z",
+   "id": "snowman-bao-bun",
+   "name": "snowman bao bun",
+   "description": "a festive snowman-shaped bao bun with a green scarf",
+   "quality": "spirula",
+   "splats": 199196,
+   "bytes": 6374272,
+   "version": 5,
+   "updated": "2026-12-13T17:14:01.192Z",
    "angles": {
-    "lowest": 32,
-    "highest": 84
+    "lowest": 37,
+    "highest": 77
    },
    "bounds": {
     "min": [
-     -1.033,
-     0.022,
-     -1.053
+     -0.919,
+     0.089,
+     -0.942
     ],
     "max": [
-     0.968,
-     4.492,
-     0.951
+     0.966,
+     1.38,
+     0.956
     ]
    },
-   "height": 4.47,
-   "file": "scans/iced/model.splat",
-   "thumb": "scans/iced/thumb.png",
-   "url": "https://holograb.com/library/scans/iced/model.splat",
-   "thumbUrl": "https://holograb.com/library/scans/iced/thumb.png"
+   "height": 1.29,
+   "file": "scans/snowman-bao-bun/model.splat",
+   "thumb": "scans/snowman-bao-bun/thumb.png",
+   "url": "https://holograb.com/library/scans/snowman-bao-bun/model.splat",
+   "thumbUrl": "https://holograb.com/library/scans/snowman-bao-bun/thumb.png"
+  },
+  {
+   "id": "cup-of-tea",
+   "name": "cup of tea",
+   "description": "a mug of milky tea with a hand-painted blue tit bird",
+   "quality": "spirula",
+   "splats": 168114,
+   "bytes": 5379648,
+   "version": 8,
+   "updated": "2026-12-09T14:34:49.718Z",
+   "angles": {
+    "lowest": 30,
+    "highest": 85
+   },
+   "bounds": {
+    "min": [
+     -0.71,
+     0.024,
+     -0.755
+    ],
+    "max": [
+     0.726,
+     1.318,
+     0.765
+    ]
+   },
+   "height": 1.29,
+   "file": "scans/cup-of-tea/model.splat",
+   "thumb": "scans/cup-of-tea/thumb.png",
+   "url": "https://holograb.com/library/scans/cup-of-tea/model.splat",
+   "thumbUrl": "https://holograb.com/library/scans/cup-of-tea/thumb.png"
   },
   {
    "id": "potatoes",
    "name": "potatoes",
    "description": "baby potatoes in a wooden bowl",
-   "quality": "pro",
-   "splats": 284681,
-   "bytes": 9109792,
-   "version": 12,
-   "updated": "2026-12-07T03:29:46.478Z",
+   "quality": "repair",
+   "splats": 184795,
+   "bytes": 5913440,
+   "version": 18,
+   "updated": "2026-12-08T18:41:53.934Z",
    "angles": {
     "lowest": 34,
     "highest": 77
    },
    "bounds": {
     "min": [
-     -1.017,
-     0.004,
-     -0.975
+     -0.986,
+     0.02,
+     -0.987
     ],
     "max": [
-     0.993,
-     0.58,
-     1
+     1.02,
+     0.621,
+     0.982
     ]
    },
-   "height": 0.58,
+   "height": 0.6,
    "file": "scans/potatoes/model.splat",
    "thumb": "scans/potatoes/thumb.png",
    "url": "https://holograb.com/library/scans/potatoes/model.splat",
@@ -111,8 +235,8 @@
    "quality": "high",
    "splats": 85370,
    "bytes": 2731840,
-   "version": 28,
-   "updated": "2026-12-07T00:52:41.211Z",
+   "version": 30,
+   "updated": "2026-12-08T14:48:38.806Z",
    "angles": {
     "lowest": 35,
     "highest": 75
@@ -136,35 +260,35 @@
    "thumbUrl": "https://holograb.com/library/scans/tissue-box/thumb.png"
   },
   {
-   "id": "grape-scan",
-   "name": "GRAPE SCAN",
-   "description": "a few red grapes on a black plate, a quick scan",
-   "quality": "preview",
-   "splats": 1698,
-   "bytes": 54336,
-   "version": 1,
-   "updated": "2026-12-06T18:37:59.829Z",
+   "id": "iced",
+   "name": "Iced",
+   "description": "iced coffee in a clear takeaway cup with a green straw",
+   "quality": "pro",
+   "splats": 62660,
+   "bytes": 2005120,
+   "version": 10,
+   "updated": "2026-12-08T14:47:43.627Z",
    "angles": {
-    "lowest": 60,
-    "highest": 81
+    "lowest": 32,
+    "highest": 84
    },
    "bounds": {
     "min": [
-     -0.931,
-     0.002,
-     -0.894
+     -1.033,
+     0.022,
+     -1.053
     ],
     "max": [
-     0.953,
-     0.442,
-     1.019
+     0.968,
+     4.492,
+     0.951
     ]
    },
-   "height": 0.44,
-   "file": "scans/grape-scan/model.splat",
-   "thumb": "scans/grape-scan/thumb.png",
-   "url": "https://holograb.com/library/scans/grape-scan/model.splat",
-   "thumbUrl": "https://holograb.com/library/scans/grape-scan/thumb.png"
+   "height": 4.47,
+   "file": "scans/iced/model.splat",
+   "thumb": "scans/iced/thumb.png",
+   "url": "https://holograb.com/library/scans/iced/model.splat",
+   "thumbUrl": "https://holograb.com/library/scans/iced/thumb.png"
   },
   {
    "id": "tissue-v2",
